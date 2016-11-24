@@ -102,3 +102,4 @@ Open a terminal window and type
 ```
 Now, Iotivity examples are available.
 
+TO BE CONTINUE...
