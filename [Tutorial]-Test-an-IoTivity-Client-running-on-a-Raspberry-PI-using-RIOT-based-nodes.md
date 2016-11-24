@@ -11,6 +11,7 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
   * [2.1) Clone the Agile-IoTivity Repo](#clone_agile_iotivity)
   * [2.2) Start the installation script](#start_installation)
 * [Step 3) Setup the RIOT-OS building environment on a RaspberryPi](#riot_setup)
+* [Step 4) Prepare RIOT nodes](#prep_riot_nodes)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -75,8 +76,18 @@ IoTivity working directory: /home/pi/agile-iotivity/iotivity_wdir
 If you agree type Y otherwise N: 
 ```
 If you enter Y, the setup starts, otherwise it exits. You can change this configuration by editing the **#Setup Params** section inside the file.
-This step requires some hours.
+The installation step requires some hours (usually 2/3 hours on a RPi3).
 
 Whet it finishes you can go to the next step.
 
 #<a name="riot_setup"></a>Step 3) Setup the RIOT-OS building environment on a RaspberryPi
+With this step we install the building environment for RIOT-OS on a RaspberryPi. We will install only tool-chain for ARM architecture and native. 
+Go to the root directory of the `agile-iotivity` repository and type
+```
+$ sudo -k install_build_env_RIOT.sh
+```
+When it finishes, the environment is ready.
+
+Go to the next Step!
+
+#<a name="prep_riot_nodes"></a>Step 4) Prepare RIOT nodes
