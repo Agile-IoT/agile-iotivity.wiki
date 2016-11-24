@@ -12,6 +12,7 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
   * [2.2) Start the installation script](#start_installation)
 * [Step 3) Setup the RIOT-OS building environment on a RaspberryPi](#riot_setup)
 * [Step 4) Prepare RIOT nodes](#prep_riot_nodes)
+  * [4.1) Download RIOT code](#download_riot)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -91,3 +92,13 @@ When it finishes, the environment is ready.
 Go to the next Step!
 
 #<a name="prep_riot_nodes"></a>Step 4) Prepare RIOT nodes
+During this step, we will flash an IoTivity server and the Border Router on nodes.
+##<a name="download_riot"></a>4.1) Download RIOT code
+Open a terminal window and type
+```
+ $ git clone https://github.com/mattiantonini/RIOT
+ $ cd RIOT
+ $ git checkout pkg/iotivity
+```
+Now, Iotivity examples are available.
+
