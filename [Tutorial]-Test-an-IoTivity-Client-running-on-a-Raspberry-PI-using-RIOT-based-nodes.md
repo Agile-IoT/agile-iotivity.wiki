@@ -8,6 +8,9 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
   * [1.3) Setup an Internet Connection](#internet_connection)
   * [1.4) Updates](#updates)
 * [Step 2) Install IoTivity on a RaspberryPi](#iotivity_setup)
+  * [2.1) Clone the Agile-IoTivity Repo](#clone_agile_iotivity)
+  * [2.2) Start the installation script](#start_installation)
+* [Step 3) Setup the RIOT-OS building environment on a RaspberryPi](#riot_setup)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -38,3 +41,42 @@ Open a new terminal window by pressing **CTRL+ALT+T** and type
 and accept any request. Now, you are ready to go to the next step.
 
 #<a name="iotivity_setup"></a>Step 2) Install IoTivity on a RaspberryPi
+Now, we compile and install IoTivity 1.2.0 on a RaspberryPi.
+##<a name="clone_agile_iotivity"></a>2.1) Clone the Agile-IoTivity Repo
+Open a terminal window and type
+```
+ $ git clone https://github.com/Agile-IoT/agile-iotivity
+```
+this command download the entire repo.
+
+Now, enter in the agile-iotivity folder typing
+```
+ $ cd agile-iotivity
+```
+##<a name="start_installation"></a>2.2) Start the installation script
+Inside this folder there is a script with name `install_iotivity.sh`, run it typing
+```
+ $ sudo -k ./install_iotivity.sh
+```
+The terminal will prompt:
+```
+IoTivity will be installed with the following settings:
+
+TARGET_OS: linux
+TARGET_ARCH: arm
+TARGET_TRANSPORT: ALL
+SECURED: 0
+RELEASE: yes
+ROUTING: EP
+BUILD_SAMPLE:OFF
+IoTivity Version: 1.2.0
+IoTivity working directory: /home/pi/agile-iotivity/iotivity_wdir
+
+If you agree type Y otherwise N: 
+```
+If you enter Y, the setup starts, otherwise it exits. You can change this configuration by editing the **#Setup Params** section inside the file.
+This step requires some hours.
+
+Whet it finishes you can go to the next step.
+
+#<a name="riot_setup"></a>Step 3) Setup the RIOT-OS building environment on a RaspberryPi
