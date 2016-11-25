@@ -19,6 +19,7 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
 * [Step 5) Run the scenario](#run_scenario)
   * [5.1) Start the Border Router](#boot_scenario)
   * [5.2) Check the Server reachability](#check_server)
+  * [5.3) Test the IoTivity client](#test_client)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -156,12 +157,11 @@ It creates and configures a TAP interface. We have to complete the routing strat
  > fibroute add :: via 2001:db8::1 dev 7
 ```
 Now, the network is ready and configured as follow:
-```
- Serial Port: /dev/ttyACM0
- Interface: tap0
- Address Prefix: 2001:db8::\64
- Routing on tap0 of multicast packet with destination ff03::158
-```
+ - Serial Port: /dev/ttyACM0
+ - Interface: tap0
+ - Address Prefix: 2001:db8::\64
+ - Routing on tap0 of multicast packet with destination ff03::158
+
 It is possible to configure the network with different parameters by invoking directly the initialization script instead of executing the `make term` command:
 ```
  $ make host-tools
@@ -170,3 +170,180 @@ It is possible to configure the network with different parameters by invoking di
 If you boot the network with different parameters, you have to change also the routing strategy inside the BR.
 
 ##<a name="check_server"></a>5.2) Check the Server reachability
+If you have followed this tutorial step by step, the server should be reachable. Go to the Border Router shell and type
+```
+ > routers
+```
+it will prompt something like
+```
+if  Router                          state      type
+---------------------------------------------------
+ 6  2001:db8::5859:1c2a:64c7:c48a   REACHABLE   REG
+```
+The IPv6 address should be the server address. Open a new terminal window and type
+```
+ $ ping6 2001:db8::5859:1c2a:64c7:c48a
+```
+If it the ping is successful, the server is reacheable. If this does not work, kill the Border Router by pressing **CTRL+C** and return to [Step 5](#run_scenario).
+
+##<a name="test_client"></a>5.3) Test the IoTivity Client
+Open a new terminal window, go to `agile-iotivity/Interactive-Client-Linux` and compile the client by invoking
+```
+ $ make client
+```
+then run the client
+```
+ $ bin/client ff03::158
+```
+It starts the discovery phase:
+```
+Client: destination address is ff03::158
+Client: Starting...
+Client: NEW Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/p
+Client: NEW Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/d
+Client: NEW Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/light/1
+Client: There are 3 resource(s) in cache
+```
+
+Once it is completed, and it has found at least one resource, it enters in the Main Menu:
+```
+++================================================++
+||                                                ||
+||                 IoTivity CLIENT                ||
+||                                                ||
+++================================================++
+
+Destination Address: ff03::158
+Resource(s) discovered: 3
+
+What do you want to do?
+1 - Discovery ALL
+2 - Print Resources information (From Cache)
+3 - Show all Devices (From Nodes)
+4 - Interact with Resources
+
+0 - Exit
+Choice:
+```
+Type one option and it enters in the chosen option (without typing ENTER).
+###Discovery ALL
+This feature allows to discover new resources that are not found during the previous discoveries. The output is:
+```
+Client: Discovery...
+0: listenCallback(): failed to create resource. clientResponse: 255
+Client: Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/p
+Client: Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/d
+Client: Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/light/1
+Client: NEW Resource Found: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/fan/1
+Client: There are 4 resource(s) in cache
+
+Client: Press any key to return to main menu...
+```
+If a resource is just discovered it is marked with the NEW label.
+
+###Print Resources information (From Cache)
+This functionality prints the information on cached (discovered) resources. It returns Host, URI, Types and Interfaces:
+```
+Client: Resource(s) discovered:
+
+Host: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+URI: /oic/p
+Resource Types:
+	oic.wk.p
+Resource Interfaces: 
+	oic.if.r
+	oic.if.baseline
+
+Host: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+URI: /oic/d
+Resource Types:
+	oic.d.light
+Resource Interfaces: 
+	oic.if.r
+	oic.if.baseline
+
+Host: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+URI: /light/1
+Resource Types:
+	oic.r.light
+Resource Interfaces: 
+	oic.if.rw
+	oic.if.baseline
+
+Client: Press any key to return to main menu...
+```
+
+###Show all Devices (From Nodes)
+This feature sends a GET query to every resource with URI `/oic/d`. It parses responses and returns information:
+```
+Client: Host: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+Client: Name: RIOT's light
+Client: UUID: 0d9f5186-7a60-42df-6e6c-02890136b058
+Client: Resource Type: oic.d.light
+```
+
+###Interact with Resources
+This functionality allows to create custom requests to discovered resources. First of all, choose a resource:
+```
+++================================================++
+||                                                ||
+||             Interact with Resources            ||
+||                                                ||
+++================================================++
+
+Choose a resource:
+1 - coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/p
+2 - coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/d
+3 - coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/light/1
+
+0 - Return to Main Menu
+Choice: 
+```
+For example 3:
+```
+You have selected: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/light/1
+Choose an operation:
+1 -  Retrieve (GET)
+2 -  Create (POST)
+3 -  Update (PUT)
+4 -  Delete (DELETE)
+
+0 - Choose another resource
+Choice: 
+```
+Now, you can select the desired option. At the moment, only Retrieve and Update are available.
+
+####Retrieve
+It performs a GET request to the selected resource:
+```
+Performing GET...
+state: false
+Client: Press any key to return to continue...
+```
+
+####Update
+It performs a PUT request to the selected resource. It is possible to set which attributes you want.
+```
+Client: Now, you can define attributes for the request.
+Client: Datatype supported:
+Client: 		bool
+Client: 		string
+Client: 		uint8, int8, uint16, int16, int32
+Client: syntax: <type> <name> <value>
+Client: Type ENTER to continue
+Client: e.g. bool state false
+Client: e.g. uint8 power 4
+Client: e.g. string something HelloWorld
+Attribute:
+```
+Now, enter your attributes, e.g. `bool state true` and type ENTER. If you want, you can enter a new attributes. Leave the attribute empty to send the request.
+```
+Attribute: bool state true
+Attribute: 
+Client: 1 attribute(s) set
+Performing PUT...
+Client: PUT Successful
+Client: Press any key to return to continue...
+```
+You can verify if the resource is changed by performing a GET on this resource.
+Note: PUT requests can be performed to resource without the `oic.if.r` (READABLE) interface.
