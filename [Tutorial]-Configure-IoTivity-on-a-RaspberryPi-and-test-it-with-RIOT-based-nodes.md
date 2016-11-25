@@ -232,7 +232,7 @@ The IPv6 address should be the server address. Open a new terminal window and ty
 If it the ping is successful, the server is reachable. If it does not work, kill the Border Router by pressing **CTRL+C** and return to [Step 5](#run_scenario).
 
 ##<a name="test_client"></a>5.3) Test the IoTivity Client
-Open a new terminal window, go to `agile-iotivity/Interactive-Client-Linux` and compile the client by invoking
+Open a new terminal window, go to `agile-iotivity/IoTivity/Interactive-Client-Linux` and compile the client by invoking
 ```
  $ make client
 ```
