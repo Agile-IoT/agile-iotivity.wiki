@@ -137,7 +137,29 @@ After this step the server is deployed on the node. Finally, we open the node sh
 ```
 The server output should be like
 ```
-TODO
+2016-11-25 12:52:33,599 - INFO # Connect to serial port /dev/ttyACM1
+Welcome to pyterm!
+Type '/exit' to exit.
+2016-11-25 12:52:38,747 - INFO # main(): This is RIOT! (Version: 2016.07-devel-1173-g3e410-mattia-Latitude-E6410-pkg/iotivity)
+2016-11-25 12:52:48,783 - INFO # server_oic: Waiting for address autoconfiguration...ipadapter: waiting for server requests...
+2016-11-25 12:52:48,787 - INFO # ipadapter: waiting for multicast requests...
+2016-11-25 12:52:48,789 - INFO # server_oic: LED0 is OFF
+2016-11-25 12:52:48,792 - INFO # oc_main: Stack successfully initialized
+2016-11-25 12:52:48,796 - INFO # server_oic: Configured network interfaces:
+2016-11-25 12:52:48,802 - INFO # Iface  6   HWaddr: 44:8a  Channel: 26  Page: 0  NID: 0x23
+2016-11-25 12:52:48,806 - INFO #            Long HWaddr: 5a:59:1c:2a:64:c7:c4:8a 
+2016-11-25 12:52:48,813 - INFO #            TX-Power: 0dBm  State: IDLE  max. Retrans.: 3  CSMA Retries: 4 
+2016-11-25 12:52:48,820 - INFO #            ACK_REQ  CSMA  MTU:1280  HL:64  6LO  RTR  IPHC  
+2016-11-25 12:52:48,822 - INFO #            Source address length: 8
+2016-11-25 12:52:48,824 - INFO #            Link type: wireless
+2016-11-25 12:52:48,828 - INFO #            inet6 addr: ff02::1/128  scope: local [multicast]
+2016-11-25 12:52:48,834 - INFO #            inet6 addr: fe80::5859:1c2a:64c7:c48a/64  scope: local
+2016-11-25 12:52:48,840 - INFO #            inet6 addr: ff02::1:ffc7:c48a/128  scope: local [multicast]
+2016-11-25 12:52:48,846 - INFO #            inet6 addr: ff02::1a/128  scope: local [multicast]
+2016-11-25 12:52:48,863 - INFO #            inet6 addr: ff03::158/128  scope: global [multicast]
+2016-11-25 12:52:48,869 - INFO #            inet6 addr: 2001:db8::5859:1c2a:64c7:c48a/64  scope: global
+2016-11-25 12:52:48,875 - INFO #            inet6 addr: ff02::2/128  scope: local [multicast]
+2016-11-25 12:52:48,876 - INFO #            
 ```
 
 ##<a name="deploy_br"></a>4.4) Deploy the Border Router
@@ -159,7 +181,13 @@ $ PORT=/dev/ttyACM0 make term
 It creates and configures a TAP interface.
 The terminal output should be like
 ```
-TODO
+net.ipv6.conf.tap0.forwarding = 1
+net.ipv6.conf.tap0.accept_ra = 0
+----> ethos: sending hello.
+----> ethos: activating serial pass through.
+----> ethos: hello reply received
+uhcp_client(): timeout waiting for reply
+uhcp_client(): sending REQ...
 ```
 We have to complete the routing strategy by typing in the border router shell
 ```
@@ -171,6 +199,14 @@ Now, the network is ready and configured as follow:
  - Interface: tap0
  - Address Prefix: 2001:db8::\64
  - Routing on tap0 of multicast packet with destination ff03::158
+
+When the Border Router receives an OCF Multicast Request it prints on terminal
+```
+forwarder: got multicast request
+forwarder: pck from [2001:0db8:0000:0000:0000:0000:0000:0001]:59560
+forwarder: payload size 26 B
+forwarder: waiting for multicast requests...
+```
 
 It is possible to configure the network with different parameters by invoking directly the initialization script instead of executing the `make term` command:
 ```
@@ -332,7 +368,12 @@ Client: Press any key to return to continue...
 ```
 The server terminal output should be like
 ```
-TODO
+2016-11-25 12:56:07,320 - INFO # ipadapter: got server request
+2016-11-25 12:56:07,326 - INFO # Incoming message from [2001:0db8:0000:0000:0000:0000:0000:0001]:59560
+2016-11-25 12:56:07,330 - INFO # ipadapter: waiting for server requests...
+2016-11-25 12:56:07,332 - INFO # server_oic: GET request
+2016-11-25 12:56:07,335 - INFO # server_oic: Light state 0
+2016-11-25 12:56:07,341 - INFO # Outgoing message to [2001:0db8:0000:0000:0000:0000:0000:0001]:59560
 ```
 
 
@@ -362,7 +403,13 @@ Client: Press any key to return to continue...
 ```
 The server changes the resource status and the terminal output should be like
 ```
-TODO
+2016-11-25 12:57:31,465 - INFO # ipadapter: got server request
+2016-11-25 12:57:31,471 - INFO # Incoming message from [2001:0db8:0000:0000:0000:0000:0000:0001]:59560
+2016-11-25 12:57:31,474 - INFO # ipadapter: waiting for server requests...
+2016-11-25 12:57:31,476 - INFO # server_oic: PUT request
+2016-11-25 12:57:31,479 - INFO # server_oic: key: state value: 1
+2016-11-25 12:57:31,482 - INFO # server_oic: LED0 is ON
+2016-11-25 12:57:31,487 - INFO # Outgoing message to [2001:0db8:0000:0000:0000:0000:0000:0001]:59560
 ```
 
 
