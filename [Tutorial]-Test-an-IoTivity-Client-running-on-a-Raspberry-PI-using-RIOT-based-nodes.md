@@ -17,6 +17,8 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
   * [4.3) Deploy the Server](#deploy_server)
   * [4.4) Deploy the Border Router](#deploy_br)
 * [Step 5) Run the scenario](#run_scenario)
+  * [5.1) Start the Border Router](#boot_scenario)
+  * [5.2) Check the Server reachability](#check_server)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -73,7 +75,7 @@ IoTivity will be installed with the following settings:
 TARGET_OS: linux
 TARGET_ARCH: arm
 TARGET_TRANSPORT: ALL
-SECURED: 0
+SECURED: 0tart the Border Router
 RELEASE: yes
 ROUTING: EP
 BUILD_SAMPLE:OFF
@@ -127,7 +129,10 @@ We are in `/examples/iotivity_examples/server/`. Now, we compile compile and fla
  $ make all BOARD=samr21-xpro
  $ make flash BOARD=samr21-xpro SERIAL=server_node_serial
 ```
-After this step the server is ready on the node.
+After this step the server is ready on the node. Finally, we open the node terminal in order to see the shell output by typing
+```
+ $ make term BOARD=samr21-xpro SERIAL=server_node_serial
+```
 
 ##<a name="deploy_br"></a>4.4) Deploy the Border Router
 Now, we flash the Border Router code on a node. Move to `/example/iotivity_examples/br_fw` and type
@@ -138,3 +143,30 @@ Now, we flash the Border Router code on a node. Move to `/example/iotivity_examp
 When the flashing finishes, the BR is ready. You can go to the next step.
 
 #<a name="run_scenario"></a>Step 5) Run the Scenario
+Our scenario is ready to be used.
+
+##<a name="boot_scenario"></a>5.1) Start the Border Router
+You should be in `RIOT/examples/iotivity_examples/br_fw`, if not go to this directory. Now, reset every node by pressing the RESET button on board and type
+``` 
+$ PORT=/dev/ttyACM0 make term
+```
+It creates and configures a TAP interface. We have to complete the routing strategy by typing in the border router console
+```
+ > ifconfig 7 add 2001:db8::2
+ > fibroute add :: via 2001:db8::1 dev 7
+```
+Now, the network is ready and configured as follow:
+```
+ Serial Port: /dev/ttyACM0
+ Interface: tap0
+ Address Prefix: 2001:db8::\64
+ Routing on tap0 of multicast packet with destination ff03::158
+```
+It is possible to configure the network with different parameters by invoking directly the initialization script instead of executing the `make term` command:
+```
+ $ make host-tools
+ $ sudo ./start_network_mcast.sh <serial-port> <tap-device> <IPv6-prefix> <IPv6-mcast>
+```
+If you boot the network with different parameters, you have to change also the routing strategy inside the BR.
+
+##<a name="check_server"></a>5.2) Check the Server reachability
