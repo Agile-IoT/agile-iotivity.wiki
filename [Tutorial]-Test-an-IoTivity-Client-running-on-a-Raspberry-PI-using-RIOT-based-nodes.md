@@ -13,6 +13,10 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
 * [Step 3) Setup the RIOT-OS building environment on a RaspberryPi](#riot_setup)
 * [Step 4) Prepare RIOT nodes](#prep_riot_nodes)
   * [4.1) Download RIOT code](#download_riot)
+  * [4.2) Node detection](#node_det)
+  * [4.3) Deploy the Server](#deploy_server)
+  * [4.4) Deploy the Border Router](#deploy_br)
+* [Step 5) Run the scenario](#run_scenario)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -23,17 +27,17 @@ The IoTivity client is running on a RaspberryPi3 (RPi). It is equipped with Rasp
 In order to deploy an IEEE802.15.4 constrained network, a Border Router(BR) is necessary. It is able to forward unicast packets between the RPi and constrained nodes. Our scenario requires an enhanced version of it that forwards also multicast packets with destination IPv6 address ff03::158 and port 5683 (OCF multicast packets).
 
 #<a name="prep_rpi"></a>Step 1) Prepare the RaspberryPi
-Now we download, install e configure the operating system for the Raspberry Pi. If you have already downloaded and configured your RPi, you can skip this part and go to the [IoTivity Setup](#iotivity_setup) step.
+Now, we download, install and configure the operating system for the Raspberry Pi. If you have already downloaded and configured your RPi, you can skip this part and go to the [IoTivity Setup](#iotivity_setup) step.
 
 ##<a name="install_raspian"></a>1.1) Install Raspian
 First of all, we have to install Raspian on a Raspberry Pi. You can find SD images and tools on the [official wiki here](https://www.raspberrypi.org/documentation/installation/installing-images/).
 
 ##<a name="first_boot"></a>1.2) First boot
-Remove the SD from your computer and insert it in the RPi. Connect the power adapter, a keyboard and the HDMI cable to the board. For this tutorial, we assume we use the board connected to a monitor. Everything can also be done through SSH connection.
+Remove the SD from your computer and insert it in the RPi. Connect the power adapter, a keyboard and the HDMI cable to the board. For this tutorial, we assume we are using the board connected to a monitor. Everything can also be done through SSH connections.
 After some seconds after the power on, the desktop will be ready.
 
 ##<a name="internet_connection"></a>1.3) Setup an Internet Connection
-If you are using a RPi3, you can connect it to a Wi-Fi network. You can find [here](https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md) an exhaustive tutorial the board configuration. Otherwise, you can connect it to an Ethernet cable.
+If you have a Wi-Fi enabled RPi, you can connect it to a Wi-Fi network. You can find [here](https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md) an exhaustive tutorial for the  board configuration. Otherwise, you can connect it to an Ethernet cable.
 
 ##<a name="updates"></a>1.4) Updates
 Open a new terminal window by pressing **CTRL+ALT+T** and type
@@ -44,6 +48,7 @@ and accept any request. Now, you are ready to go to the next step.
 
 #<a name="iotivity_setup"></a>Step 2) Install IoTivity on a RaspberryPi
 Now, we compile and install IoTivity 1.2.0 on a RaspberryPi.
+
 ##<a name="clone_agile_iotivity"></a>2.1) Clone the Agile-IoTivity Repo
 Open a terminal window and type
 ```
@@ -55,8 +60,9 @@ Now, enter in the agile-iotivity folder typing
 ```
  $ cd agile-iotivity
 ```
+
 ##<a name="start_installation"></a>2.2) Start the installation script
-Inside this folder there is a script with name `install_iotivity.sh`, run it typing
+Inside this folder there is a script called `install_iotivity.sh`, run it by typing
 ```
  $ sudo -k ./install_iotivity.sh
 ```
@@ -93,6 +99,7 @@ Go to the next Step!
 
 #<a name="prep_riot_nodes"></a>Step 4) Prepare RIOT nodes
 During this step, we will flash an IoTivity server and the Border Router on nodes.
+
 ##<a name="download_riot"></a>4.1) Download RIOT code
 Open a terminal window and type
 ```
@@ -102,4 +109,32 @@ Open a terminal window and type
 ```
 Now, Iotivity examples are available.
 
-TO BE CONTINUE...
+##<a name="nodes_det"></a>4.2) Nodes detection
+Now, connect your nodes to the USB ports, go to `/examples/iotivity_examples/server/` and type
+```
+ $ make list-ttys
+```
+This command shows the list of USB-Connected nodes. The output will be similar to
+```
+/sys/bus/usb/devices/2-1.3: Atmel Corp. EDBG CMSIS-DAP serial: 'ATML2127031800001234', tty(s): ttyACM0
+/sys/bus/usb/devices/2-1.4: Atmel Corp. EDBG CMSIS-DAP serial: 'ATML2127031800004321', tty(s): ttyACM1
+```
+We will use Serial Numbers in order to identify the designed node during the compilation phase.
+
+##<a name="deploy_server"></a>4.3) Deploy the Server
+We are in `/examples/iotivity_examples/server/`. Now, we compile compile and flash the server on the node, so type
+```
+ $ make all BOARD=samr21-xpro
+ $ make flash BOARD=samr21-xpro SERIAL=server_node_serial
+```
+After this step the server is ready on the node.
+
+##<a name="deploy_br"></a>4.4) Deploy the Border Router
+Now, we flash the Border Router code on a node. Move to `/example/iotivity_examples/br_fw` and type
+```
+ $ make all BOARD=samr21-xpro
+ $ make flash BOARD=samr21-xpro SERIAL=br_node_serial
+```
+When the flashing finishes, the BR is ready. You can go to the next step.
+
+#<a name="run_scenario"></a>Step 5) Run the Scenario
