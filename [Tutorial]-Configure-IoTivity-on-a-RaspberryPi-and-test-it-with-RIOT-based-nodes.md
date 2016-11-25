@@ -26,7 +26,8 @@ The scenario we are considering is the following:
 
 **TODO: add scenario image**
 
-The IoTivity client is running on a RaspberryPi3 (RPi). It is equipped with Raspian (Version: September 2016) and IoTivity (Version: 1.2.0) compiled for ARM architecture. The client wants to interact with IoTivity servers that are running on RIOT-based nodes (they are SAMR21-XPRO boards). They implements the IoTivity-Constrained library, a lightweight implementation of OCF specification for constrained nodes.
+The IoTivity client is running on a RaspberryPi3 (RPi). It is equipped with Raspian (Version: September 2016) and IoTivity (Version: 1.2.0) compiled for ARM architecture. The client wants to interact with IoTivity servers that are running on RIOT-based nodes (they are SAMR21-XPRO boards). They implements the IoTivity-Constrained library, a lightweight implementation of the OCF specifications.
+
 In order to deploy an IEEE802.15.4 constrained network, a Border Router(BR) is necessary. It is able to forward unicast packets between the RPi and constrained nodes. Our scenario requires an enhanced version of it that forwards also multicast packets with destination IPv6 address ff03::158 and port 5683 (OCF multicast packets).
 
 #<a name="prep_rpi"></a>Step 1) Prepare the RaspberryPi
@@ -36,8 +37,10 @@ Now, we download, install and configure the operating system for the Raspberry P
 First of all, we have to install Raspian on a Raspberry Pi. You can find SD images and tools on the [official wiki here](https://www.raspberrypi.org/documentation/installation/installing-images/).
 
 ##<a name="first_boot"></a>1.2) First boot
-Remove the SD from your computer and insert it in the RPi. Connect the power adapter, a keyboard and the HDMI cable to the board. For this tutorial, we assume we are using the board connected to a monitor. Everything can also be done through SSH connections.
-After some seconds after the power on, the desktop will be ready.
+Remove the SD from your computer and insert it in the RPi. Connect the power adapter, a keyboard and the HDMI cable to the board. After some seconds, the desktop will be ready. 
+
+For this tutorial, we assume we are using the board connected to a monitor. Everything can also be done through SSH connections.
+
 
 ##<a name="internet_connection"></a>1.3) Setup an Internet Connection
 If you have a Wi-Fi enabled RPi, you can connect it to a Wi-Fi network. You can find [here](https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md) an exhaustive tutorial for the  board configuration. Otherwise, you can connect it to an Ethernet cable.
@@ -50,16 +53,16 @@ Open a new terminal window by pressing **CTRL+ALT+T** and type
 and accept any request. Now, you are ready to go to the next step.
 
 #<a name="iotivity_setup"></a>Step 2) Install IoTivity on a RaspberryPi
-Now, we compile and install IoTivity 1.2.0 on a RaspberryPi.
+In this step, we compile and install IoTivity 1.2.0 on a RaspberryPi.
 
 ##<a name="clone_agile_iotivity"></a>2.1) Clone the Agile-IoTivity Repo
 Open a terminal window and type
 ```
  $ git clone https://github.com/Agile-IoT/agile-iotivity
 ```
-this command download the entire repo.
+this command downloads the entire repo.
 
-Now, enter in the agile-iotivity folder typing
+Now, enter in the agile-iotivity folder by typing
 ```
  $ cd agile-iotivity
 ```
@@ -76,7 +79,7 @@ IoTivity will be installed with the following settings:
 TARGET_OS: linux
 TARGET_ARCH: arm
 TARGET_TRANSPORT: ALL
-SECURED: 0tart the Border Router
+SECURED: 0
 RELEASE: yes
 ROUTING: EP
 BUILD_SAMPLE:OFF
@@ -88,7 +91,7 @@ If you agree type Y otherwise N:
 If you enter Y, the setup starts, otherwise it exits. You can change this configuration by editing the **#Setup Params** section inside the file.
 The installation step requires some hours (usually 2/3 hours on a RPi3).
 
-Whet it finishes you can go to the next step.
+Whet it finishes you can continue to the next step.
 
 #<a name="riot_setup"></a>Step 3) Setup the RIOT-OS building environment on a RaspberryPi
 With this step we install the building environment for RIOT-OS on a RaspberryPi. We will install only tool-chain for ARM architecture and native. 
@@ -98,12 +101,10 @@ $ sudo -k install_build_env_RIOT.sh
 ```
 When it finishes, the environment is ready.
 
-Go to the next Step!
-
 #<a name="prep_riot_nodes"></a>Step 4) Prepare RIOT nodes
-During this step, we will flash an IoTivity server and the Border Router on nodes.
+During this step, we will flash the IoTivity server and the Border Router  code on nodes.
 
-##<a name="download_riot"></a>4.1) Download RIOT code
+##<a name="download_riot"></a>4.1) Download the RIOT code
 Open a terminal window and type
 ```
  $ git clone https://github.com/mattiantonini/RIOT
@@ -130,9 +131,13 @@ We are in `/examples/iotivity_examples/server/`. Now, we compile compile and fla
  $ make all BOARD=samr21-xpro
  $ make flash BOARD=samr21-xpro SERIAL=server_node_serial
 ```
-After this step the server is ready on the node. Finally, we open the node terminal in order to see the shell output by typing
+After this step the server is deployed on the node. Finally, we open the node shell in order to see the terminal output by typing
 ```
  $ make term BOARD=samr21-xpro SERIAL=server_node_serial
+```
+The server output should be like
+```
+TODO
 ```
 
 ##<a name="deploy_br"></a>4.4) Deploy the Border Router
@@ -151,7 +156,12 @@ You should be in `RIOT/examples/iotivity_examples/br_fw`, if not go to this dire
 ``` 
 $ PORT=/dev/ttyACM0 make term
 ```
-It creates and configures a TAP interface. We have to complete the routing strategy by typing in the border router console
+It creates and configures a TAP interface.
+The terminal output should be like
+```
+TODO
+```
+We have to complete the routing strategy by typing in the border router shell
 ```
  > ifconfig 7 add 2001:db8::2
  > fibroute add :: via 2001:db8::1 dev 7
@@ -184,7 +194,7 @@ The IPv6 address should be the server address. Open a new terminal window and ty
 ```
  $ ping6 2001:db8::5859:1c2a:64c7:c48a
 ```
-If it the ping is successful, the server is reacheable. If this does not work, kill the Border Router by pressing **CTRL+C** and return to [Step 5](#run_scenario).
+If it the ping is successful, the server is reachable. If it does not work, kill the Border Router by pressing **CTRL+C** and return to [Step 5](#run_scenario).
 
 ##<a name="test_client"></a>5.3) Test the IoTivity Client
 Open a new terminal window, go to `agile-iotivity/Interactive-Client-Linux` and compile the client by invoking
@@ -320,6 +330,11 @@ Performing GET...
 state: false
 Client: Press any key to return to continue...
 ```
+The server terminal output should be like
+```
+TODO
+```
+
 
 ####Update
 It performs a PUT request to the selected resource. It is possible to set which attributes you want.
@@ -345,5 +360,11 @@ Performing PUT...
 Client: PUT Successful
 Client: Press any key to return to continue...
 ```
+The server changes the resource status and the terminal output should be like
+```
+TODO
+```
+
+
 You can verify if the resource is changed by performing a GET on this resource.
 Note: PUT requests can be performed to resource without the `oic.if.r` (READABLE) interface.
