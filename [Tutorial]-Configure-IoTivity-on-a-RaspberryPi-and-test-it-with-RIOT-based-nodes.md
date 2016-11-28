@@ -23,7 +23,7 @@ This tutorial shows how to deploy and test IoTivity among RaspberryPi and RIOT-b
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
-![Scenario](https://cloud.githubusercontent.com/assets/20279163/20667039/a1356898-b567-11e6-9e11-a03e90166a8f.png)
+![Scenario](https://cloud.githubusercontent.com/assets/20279163/20667454/98cbeca2-b569-11e6-8ca4-e4e62c66705c.png)
 
 The IoTivity client is running on a RaspberryPi3 (RPi). It is equipped with Raspian (Version: September 2016) and IoTivity (Version: 1.2.0) compiled for ARM architecture. The client wants to interact with IoTivity servers that are running on RIOT-based nodes (they are SAMR21-XPRO boards). They implements the IoTivity-Constrained library, a lightweight implementation of the OCF specifications.
 
