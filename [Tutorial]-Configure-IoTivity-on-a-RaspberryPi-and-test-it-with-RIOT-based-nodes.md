@@ -106,9 +106,8 @@ During this step, we will flash the IoTivity server and the Border Router  code 
 ##<a name="download_riot"></a>4.1) Download the RIOT code
 Open a terminal window and type
 ```
- $ git clone https://github.com/mattiantonini/RIOT
+ $ git clone https://github.com/RIOT-OS/RIOT
  $ cd RIOT
- $ git checkout pkg/iotivity
 ```
 Now, Iotivity examples are available.
 
