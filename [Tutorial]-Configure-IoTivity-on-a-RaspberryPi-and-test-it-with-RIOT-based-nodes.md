@@ -108,8 +108,11 @@ Open a terminal window and type
 ```
  $ git clone https://github.com/RIOT-OS/RIOT
  $ cd RIOT
+ $ git checkout 2016.10
 ```
-Now, Iotivity examples are available.
+The RIOT Release 2016.10 is compatible with the IoTivity pkg. Now, copy the `RIOT/pkg/iotivity` and the `RIOT/examples/iotivity_examples` folders from the `agile-iotivity` clone-directory into the `RIOT` clone-directory (under the `pkg` and `examples` folders, respectively).
+
+Examples are now available.
 
 ##<a name="nodes_det"></a>4.2) Nodes detection
 Now, connect your nodes to the USB ports, go to `/examples/iotivity_examples/server/` and type
