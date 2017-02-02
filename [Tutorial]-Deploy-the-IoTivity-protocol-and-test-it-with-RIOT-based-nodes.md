@@ -163,3 +163,45 @@ Now, we flash the Border Router code on a node. Move to `/example/iotivity_examp
  $ make flash BOARD=samr21-xpro SERIAL=br_node_serial
 ```
 When the flashing finishes, the BR is ready. You can go to the next step.
+
+#<a name="scenario_run"></a>Step 7) Run Scenario
+Our scenario is ready to be used. We will assume the serial port of the BR is `/dev/ttyACM0`
+
+##<a name="boot_container"></a>7.1) Boot the container
+Open a new terminal window by pressing **CTRL+ALT+T** and type
+```
+ $ docker run -it --privileged -v /lib/modules:/lib/modules \
+    -v ~/.agile_bus:/usr/src/app/.agile_bus \
+    -e DBUS_SESSION_BUS_ADDRESS=unix:path=/usr/src/app/.agile_bus/agile_bus_socket \
+    --device=/dev/ttyACM0 --entrypoint=/bin/bash IMAGEID
+```
+This command starts the container in privileged mode and it maps the DBus socket, the serial device (BR) from the host to the container. The terminal will look like
+```
+root@9e10a393b22e:/usr/src/app# 
+```
+##<a name="start_protocol"></a>7.2) Start the Protocol
+In the container terminal type
+```
+ /usr/src/app/agile-iotivity/scripts/start.sh &
+```
+and the terminal output will be like
+```
+>> DBUS_SESSION_BUS_ADDRESS available, reusing current instance
+Send kill signal to iot.agail.protocol.iotivity
+make: Entering directory '/usr/src/app/agile-iotivity/iot.agail.protocol.iotivity'
+rm -f bin/agail_iotivity
+g++ -o bin/agail_iotivity src/IoTivityDevice.o src/Resource.o src/IoTivityProtocol.o src/common/Logger.o src/common/DelayedCallback.o src/common/PeriodicCallback.o src/common/utility.o src/agail/DBusUtility.o src/agail/Protocol.o src/agail/DeviceOverview.o src/agail/RecordObject.o src/agail/constants.o src/agail/PayloadObject.o -Wl,-rpath=/usr/local/lib -loc -loc_logger -loctbstack -lpthread -ldbus-1 -lglib-2.0 -lgio-2.0 -lgobject-2.0
+exit
+make: Leaving directory '/usr/src/app/agile-iotivity/iot.agail.protocol.iotivity'
+Launching... AGAIL IoTivity protocol
+I - IoTivityProtocol : Protocol starting...
+D - IoTivityProtocol : Initializing DBus
+D - IoTivityProtocol : Initializing IoTivity
+D - IoTivityProtocol : Platform configured
+V - IoTivityProtocol : Multicast Destination address is: ff03::158
+I - IoTivityProtocol : IoTivity initialized!
+I - IoTivityProtocol : Press CTRL+C to exit...
+D - IoTivityProtocol : Bus Acquired!
+D - IoTivityProtocol : Name iot.agail.protocol.iotivity acquired!
+I - IoTivityProtocol : DBus initialized!
+```
