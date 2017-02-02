@@ -7,7 +7,8 @@ This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Ever
   * [1.2) First Boot](#first_boot)
   * [1.3) Setup an Internet Connection](#internet_connection)
   * [1.4) Updates](#updates)
- * [Step 2) Docker Setup](#prep_rpi)
+ * [Step 2) Docker Setup](#docker_setup)
+ * [Step 3) DBus Setup](#dbus_setup)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -39,4 +40,14 @@ Open a new terminal window by pressing **CTRL+ALT+T** and type
 ```
 and accept any request. Now, you are ready to go to the next step.
 
-#<a name="Docker Setup"></a>2) Docker Setup
+#<a name="docker_setup"></a>2) Docker Setup
+This step installs Docker on a Raspberry PI 3 from [Hypriot](http://blog.hypriot.com/post/your-number-one-source-for-docker-on-arm/):
+```
+curl -s https://packagecloud.io/install/repositories/Hypriot/Schatzkiste/script.deb.sh | sudo bash
+sudo apt-get install -y docker-hypriot docker-compose
+sudo usermod -a -G docker pi
+# you can make the group change effective without logout/login (http://superuser.com/questions/272061/reload-a-linux-users-group-assignments-without-logging-out)
+sudo su - $USER
+```
+
+#<a name="dbus_setup"></a>3) DBus Setup
