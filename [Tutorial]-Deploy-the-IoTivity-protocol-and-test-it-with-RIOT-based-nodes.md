@@ -18,6 +18,11 @@ This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Ever
   * [6.2) Node detection](#node_det)
   * [6.3) Deploy the Server](#deploy_server)
   * [6.4) Deploy the Border Router](#deploy_br)
+ * [Step 7) Run Scenario](#scenario_run)
+  * [7.1) Boot the container](#boot_container)
+  * [7.2) Start the Protocol](#start_protocol)
+  * [7.3) Start the Border Router](#start_br)
+  * [7.4) Get the Server address](#get_server)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -182,7 +187,7 @@ root@9e10a393b22e:/usr/src/app#
 ##<a name="start_protocol"></a>7.2) Start the Protocol
 In the container terminal type
 ```
- /usr/src/app/agile-iotivity/scripts/start.sh &
+ D# /usr/src/app/agile-iotivity/scripts/start.sh &
 ```
 and the terminal output will be like
 ```
@@ -205,3 +210,57 @@ D - IoTivityProtocol : Bus Acquired!
 D - IoTivityProtocol : Name iot.agail.protocol.iotivity acquired!
 I - IoTivityProtocol : DBus initialized!
 ```
+
+##<a name="start_br"></a>7.3) Start the Border Router
+Firstly, we have to clone the RIOT code. Type
+```
+ D# git clone https://github.com/RIOT-OS/RIOT
+ D# cd RIOT
+ D# git checkout 364874f7e1659f23400d1f9414f3f6692aa55c1f
+```
+The startup script requires a small fix, so move to `examples/iotivity_examples/br_fw` and edit (i.e. with nano) the `start_network_mcast.sh` file by changing the first line in `create_tap()` from
+```
+ip tuntap add ${TAP} mode tap user ${USER} 
+```
+to
+```
+ip tuntap add ${TAP} mode tap
+```
+Now, reset all nodes and type in the terminal
+```
+ D# make host-tools
+ D#./start_network_mcast.sh /dev/ttyACM0 tap0 2001:db8::/64 ff03::158
+```
+The output will look like 
+```
+net.ipv6.conf.tap0.forwarding = 1
+net.ipv6.conf.tap0.accept_ra = 0
+----> ethos: sending hello.
+----> ethos: activating serial pass through.
+----> ethos: hello reply received
+uhcp_client(): timeout waiting for reply
+uhcp_client(): sending REQ...
+```
+We have to complete the routing strategy by typing in the border router shell
+```
+ > ifconfig 7 add 2001:db8::2
+ > fibroute add :: via 2001:db8::1 dev 7
+```
+Now, the network is ready and configured as follow:
+ - Serial Port: /dev/ttyACM0
+ - Interface: tap0
+ - Address Prefix: 2001:db8::\64
+ - Routing on tap0 of multicast packet with destination ff03::158
+
+##<a name="get_server"></a>7.4) Get the Server address
+If you have followed this tutorial step by step, the server should be ready. In the router shell type
+```
+ > routers
+```
+it will prompt something like
+```
+if  Router                          state      type
+---------------------------------------------------
+ 6  2001:db8::5859:1c2a:64c7:c48a   REACHABLE   REG
+```
+The IPv6 address should be the server address.
