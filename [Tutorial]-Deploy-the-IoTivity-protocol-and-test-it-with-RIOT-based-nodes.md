@@ -9,6 +9,7 @@ This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Ever
   * [1.4) Updates](#updates)
  * [Step 2) Docker Setup](#docker_setup)
  * [Step 3) DBus Setup](#dbus_setup)
+ * [Step 4) Deploy a DBus Launcher container](#deploy_dbus_cont)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -40,7 +41,7 @@ Open a new terminal window by pressing **CTRL+ALT+T** and type
 ```
 and accept any request. Now, you are ready to go to the next step.
 
-#<a name="docker_setup"></a>2) Docker Setup
+#<a name="docker_setup"></a>Step 2) Docker Setup
 This step installs Docker on a Raspberry PI 3 from [Hypriot](http://blog.hypriot.com/post/your-number-one-source-for-docker-on-arm/):
 ```
 curl -s https://packagecloud.io/install/repositories/Hypriot/Schatzkiste/script.deb.sh | sudo bash
@@ -50,4 +51,18 @@ sudo usermod -a -G docker pi
 sudo su - $USER
 ```
 
-#<a name="dbus_setup"></a>3) DBus Setup
+#<a name="dbus_setup"></a>Step 3) DBus Setup
+With this step we install DBus and some libraries. 
+```
+ $ sudo apt-get update
+ $ sudo apt-get install -y dbus libdbus-glib-1-dev python-dbus
+```
+
+#<a name="deploy_dbus_cont"></a>Step 4) Deploy a DBus Launcher container
+With this step we deploy a Docker Container that runs a DBus daemon for AGAIL. Open a new terminal window by pressing **CTRL+ALT+T** and type
+```
+ $ docker pull agileiot/agile-dbus-armv7l
+ $ docker run -v ~/.agile_bus:/usr/src/app/.agile_bus agileiot/agile-dbus-armv7l
+```
+After the bootstrap phase, the daemon is running and the bus is ready.
+
