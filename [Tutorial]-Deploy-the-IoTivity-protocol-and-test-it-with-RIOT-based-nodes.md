@@ -10,6 +10,14 @@ This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Ever
  * [Step 2) Docker Setup](#docker_setup)
  * [Step 3) DBus Setup](#dbus_setup)
  * [Step 4) Deploy a DBus Launcher container](#deploy_dbus_cont)
+ * [Step 5) Prepare the AGAIL-IoTivity container](#deploy_iotivity_container)
+  * [5.1) Download the AGAIL-IoTivity code](#download_agail_iotivity)
+  * [5.2) Build container](#build_container)
+ * [Step 6) Prepare RIOT nodes](#prep_riot_nodes)
+  * [6.1) Download RIOT code](#download_riot)
+  * [6.2) Node detection](#node_det)
+  * [6.3) Deploy the Server](#deploy_server)
+  * [6.4) Deploy the Border Router](#deploy_br)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -64,5 +72,94 @@ With this step we deploy a Docker Container that runs a DBus daemon for AGAIL. O
  $ docker pull agileiot/agile-dbus-armv7l
  $ docker run -v ~/.agile_bus:/usr/src/app/.agile_bus agileiot/agile-dbus-armv7l
 ```
-After the bootstrap phase, the daemon is running and the bus is ready.
+After the bootstrap phase, the daemon is running and the bus is ready. This terminal window must stay open.
 
+#<a name="deploy_iotivity_container"></a>Step 5) Prepare the AGAIL-IoTivity container
+This step setups the Docker container for IoTivity. It takes a long time to be done due to the IoTivity compilation.
+##<a name="download_agail_iotivity"></a>5.1) Download the AGAIL-IoTivity code
+Open a terminal window and type
+```
+ $ git clone https://github.com/Agile-IoT/agile-iotivity
+ $ cd agile-iotivity
+```
+##<a name="build_container"></a>5.2) Build container
+This step requires a long time (3-4 hours on a RPi3). In a terminal type:
+```
+ $ docker build .
+```
+During the cooking of the container the terminal prints all the command outputs. Once it is completed, the terminal returns a string similar to
+```
+Successfully built 86bac2dbb7b0
+```
+The hex string (86bac2dbb7b0) is the IMAGEID of our container. We will refer to our container with IMAGEID.
+
+#<a name="prep_riot_nodes"></a>Step 6) Prepare RIOT nodes
+During this step, we will flash the IoTivity server and the Border Router  code on nodes.
+
+##<a name="download_riot"></a>6.1) Download the RIOT code
+Open a terminal window and type
+```
+ $ git clone https://github.com/RIOT-OS/RIOT
+ $ cd RIOT
+ $ git checkout 2016.10
+```
+The RIOT Release 2016.10 is compatible with the IoTivity pkg. Now, copy the `RIOT/pkg/iotivity` and the `RIOT/examples/iotivity_examples` folders from the `agile-iotivity` clone-directory into the `RIOT` clone-directory (under the `pkg` and `examples` folders, respectively).
+
+Examples are now available.
+
+##<a name="nodes_det"></a>6.2) Nodes detection
+Now, connect your nodes to the USB ports, go to `/examples/iotivity_examples/server/` and type
+```
+ $ make list-ttys
+```
+This command shows the list of USB-Connected nodes. The output will be similar to
+```
+/sys/bus/usb/devices/2-1.3: Atmel Corp. EDBG CMSIS-DAP serial: 'ATML2127031800001234', tty(s): ttyACM0
+/sys/bus/usb/devices/2-1.4: Atmel Corp. EDBG CMSIS-DAP serial: 'ATML2127031800004321', tty(s): ttyACM1
+```
+We will use Serial Numbers in order to identify the designed node during the compilation phase.
+
+##<a name="deploy_server"></a>6.3) Deploy the Server
+We are in `/examples/iotivity_examples/server/`. Now, we compile compile and flash the server on the node, so type
+```
+ $ make all BOARD=samr21-xpro
+ $ make flash BOARD=samr21-xpro SERIAL=server_node_serial
+```
+After this step the server is deployed on the node. Finally, we open the node shell in order to see the terminal output by typing
+```
+ $ make term BOARD=samr21-xpro SERIAL=server_node_serial
+```
+The server output should be like
+```
+2016-11-25 12:52:33,599 - INFO # Connect to serial port /dev/ttyACM1
+Welcome to pyterm!
+Type '/exit' to exit.
+2016-11-25 12:52:38,747 - INFO # main(): This is RIOT! (Version: 2016.07-devel-1173-g3e410-mattia-Latitude-E6410-pkg/iotivity)
+2016-11-25 12:52:48,783 - INFO # server_oic: Waiting for address autoconfiguration...ipadapter: waiting for server requests...
+2016-11-25 12:52:48,787 - INFO # ipadapter: waiting for multicast requests...
+2016-11-25 12:52:48,789 - INFO # server_oic: LED0 is OFF
+2016-11-25 12:52:48,792 - INFO # oc_main: Stack successfully initialized
+2016-11-25 12:52:48,796 - INFO # server_oic: Configured network interfaces:
+2016-11-25 12:52:48,802 - INFO # Iface  6   HWaddr: 44:8a  Channel: 26  Page: 0  NID: 0x23
+2016-11-25 12:52:48,806 - INFO #            Long HWaddr: 5a:59:1c:2a:64:c7:c4:8a 
+2016-11-25 12:52:48,813 - INFO #            TX-Power: 0dBm  State: IDLE  max. Retrans.: 3  CSMA Retries: 4 
+2016-11-25 12:52:48,820 - INFO #            ACK_REQ  CSMA  MTU:1280  HL:64  6LO  RTR  IPHC  
+2016-11-25 12:52:48,822 - INFO #            Source address length: 8
+2016-11-25 12:52:48,824 - INFO #            Link type: wireless
+2016-11-25 12:52:48,828 - INFO #            inet6 addr: ff02::1/128  scope: local [multicast]
+2016-11-25 12:52:48,834 - INFO #            inet6 addr: fe80::5859:1c2a:64c7:c48a/64  scope: local
+2016-11-25 12:52:48,840 - INFO #            inet6 addr: ff02::1:ffc7:c48a/128  scope: local [multicast]
+2016-11-25 12:52:48,846 - INFO #            inet6 addr: ff02::1a/128  scope: local [multicast]
+2016-11-25 12:52:48,863 - INFO #            inet6 addr: ff03::158/128  scope: global [multicast]
+2016-11-25 12:52:48,869 - INFO #            inet6 addr: 2001:db8::5859:1c2a:64c7:c48a/64  scope: global
+2016-11-25 12:52:48,875 - INFO #            inet6 addr: ff02::2/128  scope: local [multicast]
+2016-11-25 12:52:48,876 - INFO #            
+```
+
+##<a name="deploy_br"></a>6.4) Deploy the Border Router
+Now, we flash the Border Router code on a node. Move to `/example/iotivity_examples/br_fw` and type
+```
+ $ make all BOARD=samr21-xpro
+ $ make flash BOARD=samr21-xpro SERIAL=br_node_serial
+```
+When the flashing finishes, the BR is ready. You can go to the next step.
