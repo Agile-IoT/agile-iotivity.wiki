@@ -288,7 +288,7 @@ In the test window we can run our python scripts by typing
 ###Start Discovery
 Command:
 ```
-  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python startdiscovery.py 5
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python startdiscovery.py 5
 ```
 
 Response on Test Window:
@@ -330,4 +330,226 @@ signal sender=:1.49 -> dest=(null destination) serial=5 path=/iot/agail/protocol
    string "coap://[2001:db8::5859:1c2a:64c7:c48a]:56789"
    string "AVAILABLE"
    double 1.48612e+09
+```
+
+###Stop Discovery
+Command:
+```
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python stopdiscovery.py
+```
+
+Response on test window:
+```
+PARAM: 
+
+None
+
+RET: 
+
+None
+```
+
+Response on Protocol-BR window:
+```
+V - IoTivityProtocol : StopDiscovery invoked
+D - IoTivityProtocol : DiscoveryPeriodicCallback removed
+```
+
+###Read
+Command:
+```
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python read.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+```
+Response on test window:
+```
+PARAM: 
+
+dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))], signature=dbus.Signature('a(sv)'), variant_level=1)
+
+RET: 
+
+dbus.Struct((dbus.String(u'coap://[2001:db8::5859:1c2a:64c7:c48a]:56789'), dbus.Array([dbus.Struct((dbus.String(u'URI'), dbus.String(u'/light/1', variant_level=1)), signature=None)], signature=dbus.Signature('(sv)')), dbus.String(u'{"state": false}', variant_level=1), dbus.Double(1486115784.0)), signature=None)
+```
+Response on Protocol-BR window:
+```
+V - IoTivityProtocol : Read invoked
+V - IoTivityProtocol : DeviceID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : Key URI is present
+V - IoTivityProtocol : URI: /light/1
+D - IoTivityProtocol : onReadMutex LOCKED
+D - IoTivityProtocol : Resource found in cache
+V - IoTivityProtocol : onReadCallback invoked
+V - IoTivityProtocol : Read Payload: {"state": false}
+D - IoTivityProtocol : onReadMutex UNLOCKED
+```
+Response on test window on request timeout:
+```
+PARAM: 
+
+dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))], signature=dbus.Signature('a(sv)'), variant_level=1)
+
+RET: 
+
+TODO
+```
+Response on Protocol-BR window on request timeout:
+```
+TODO
+```
+
+###Write
+Command:
+```
+ # BUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python write.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789 <true/false>
+```
+
+Response on test window:
+```
+PARAM: 
+
+dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))], signature=dbus.Signature('a(sv)'), variant_level=1)
+{"state":true}
+
+RET: 
+
+None
+```
+Response on Protocol-BR window:
+```
+V - IoTivityProtocol : Write invoked
+V - IoTivityProtocol : DeviceID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : Key URI is present
+V - IoTivityProtocol : URI: /light/1
+V - IoTivityProtocol : Payload: {"state":true}
+D - IoTivityProtocol : Resource found in cache
+D - IoTivityProtocol : (Boolean) state: true
+D - IoTivityProtocol : onWriteMutex LOCKED
+V - IoTivityProtocol : onWriteCallback invoked
+V - IoTivityProtocol : Write successful
+D - IoTivityProtocol : onWriteMutex UNLOCKED
+```
+Response on test window on request timeout:
+```
+TODO
+```
+Response on Protocol-BR window on request timeout:
+```
+TODO
+```
+
+###Subscribe
+Command:
+```
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python subscribe.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+```
+
+Response on test window:
+```
+PARAM: 
+
+dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))], signature=dbus.Signature('a(sv)'), variant_level=1)
+
+RET: 
+
+None
+```
+Response on Protocol-BR window:
+```
+V - IoTivityProtocol : Subscribe invoked
+V - IoTivityProtocol : DeviceID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : Key URI is present
+V - IoTivityProtocol : URI: /light/1
+D - IoTivityProtocol : onSubscribeMutex LOCKED
+D - IoTivityProtocol : Resource found in cache
+D - IoTivityProtocol : onSubscribeMutex UNLOCKED
+V - IoTivityProtocol : onObserveCallback invoked
+D - IoTivityProtocol : onNotificationMutex LOCKED
+V - IoTivityProtocol : deviceId: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+V - IoTivityProtocol : URI: /light/1
+V - IoTivityProtocol : SequenceNumber: 0
+V - IoTivityProtocol : Payload: {"state": true}
+D - IoTivityProtocol : NewRecordSignal emitted
+D - IoTivityProtocol : onNotificationMutex UNLOCKED
+```
+Response on signals window:
+```
+signal sender=:1.49 -> dest=(null destination) serial=18 path=/iot/agail/protocol/iotivity; interface=iot.agail.Protocol; member=NotificationSignal
+   struct {
+      string "coap://[2001:db8::5859:1c2a:64c7:c48a]:56789"
+      array [
+         struct {
+            string "URI"
+            variant                string "/light/1"
+         }
+      ]
+      variant          string "{"state": true}"
+      double 1.48612e+09
+   }
+```
+When we receive a notification the terminal window is similar to the above prompt.
+Response on test window on request timeout:
+```
+TODO
+```
+Response on Protocol-BR window on request timeout:
+```
+TODO
+```
+
+###Unsubscribe
+Command:
+```
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python unsubscribe.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+```
+
+Response on test window:
+```
+PARAM: 
+
+dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))], signature=dbus.Signature('a(sv)'), variant_level=1)
+
+RET: 
+
+None
+```
+Response on Protocol-BR window:
+```
+V - IoTivityProtocol : Unsubscribe invoked
+V - IoTivityProtocol : DeviceID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : Key URI is present
+V - IoTivityProtocol : URI: /light/1
+D - IoTivityProtocol : onUnsubscribeMutex LOCKED
+D - IoTivityProtocol : Resource found in cache
+D - IoTivityProtocol : onUnsubscribeMutex UNLOCKED
+V - IoTivityProtocol : onObserveCallback invoked
+D - IoTivityProtocol : onNotificationMutex LOCKED
+V - IoTivityProtocol : deviceId: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+V - IoTivityProtocol : URI: /light/1
+V - IoTivityProtocol : SequenceNumber: 16777216
+V - IoTivityProtocol : Payload: {"state": true}
+D - IoTivityProtocol : NewRecordSignal emitted
+D - IoTivityProtocol : onNotificationMutex UNLOCKED
+```
+Response on signals window:
+```
+signal sender=:1.49 -> dest=(null destination) serial=21 path=/iot/agail/protocol/iotivity; interface=iot.agail.Protocol; member=NotificationSignal
+   struct {
+      string "coap://[2001:db8::5859:1c2a:64c7:c48a]:56789"
+      array [
+         struct {
+            string "URI"
+            variant                string "/light/1"
+         }
+      ]
+      variant          string "{"state": true}"
+      double 1.48612e+09
+   }
+```
+Response on test window on request timeout:
+```
+TODO
+```
+Response on Protocol-BR window on request timeout:
+```
+TODO
 ```
