@@ -212,6 +212,10 @@ D - IoTivityProtocol : Bus Acquired!
 D - IoTivityProtocol : Name iot.agail.protocol.iotivity acquired!
 I - IoTivityProtocol : DBus initialized!
 ```
+###Protocol logs colors
+Verbosity of logs is encoded with colors. The legend is the following
+
+![Legend](https://cloud.githubusercontent.com/assets/20279163/22588750/76ae85e4-ea07-11e6-9017-00a38e1c9320.png)
 
 ##<a name="start_br"></a>7.3) Start the Border Router
 Firstly, we have to clone the RIOT code. Type
