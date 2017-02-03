@@ -23,6 +23,8 @@ This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Ever
   * [7.2) Start the Protocol](#start_protocol)
   * [7.3) Start the Border Router](#start_br)
   * [7.4) Get the Server address](#get_server)
+  * [7.5) Setup a Signal Receiver](#signal_recv)
+  * [7.6) Test protocol](#run_test)
 
 #<a name="scenario"></a>Scenario
 The scenario we are considering is the following:
@@ -264,3 +266,68 @@ if  Router                          state      type
  6  2001:db8::5859:1c2a:64c7:c48a   REACHABLE   REG
 ```
 The IPv6 address should be the server address.
+
+##<a name="signal_recv"></a>7.5) Setup a Signal Receiver
+Signals are one of the most used feature of DBus. It allows to fire events and send payloads. We can receive signals by hearing on the DBus socket. Open a terminal window and type
+```
+ $ sudo su
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket dbus-monitor "type='signal',sender='iot.agail.protocol.iotivity',interface='iot.agail.Protocol',path='/iot/agail/protocol/iotivity'"
+``` 
+
+##<a name="run_test"></a>7.6) Test protocol
+Open a new terminal window and type
+```
+ $ sudo su
+ # cd agile-iotivity/protocol_test_scripts/
+```
+At this point we can run test to our protocol. We should have 4 terminal windows: the running docker container for IoTivity protocol, the running docker container for DBus daemon, the signals receiver and test window.
+In the test window we can run our python scripts by typing
+```
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python <script name>.py <args>
+```
+###Start Discovery
+Command:
+```
+  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python startdiscovery.py 5
+```
+
+Response on Test Window:
+```
+PARAM: 
+
+5
+
+RET: 
+
+None
+```
+
+Response on Protocol-BR window:
+```
+V - IoTivityProtocol : StartDiscovery invoked!
+V - IoTivityProtocol : Performing discovery...
+D - IoTivityProtocol : Duration: 5 seconds
+V - IoTivityProtocol : Resource Discovered
+I - IoTivityProtocol : New device discovered! ID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : NewDeviceFound signal emitted!
+V - IoTivityProtocol : New resource discovered coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/p
+V - IoTivityProtocol : Resource Discovered
+V - IoTivityProtocol : Device with ID coap://[2001:db8::5859:1c2a:64c7:c48a]:56789 is already known
+V - IoTivityProtocol : New resource discovered coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/oic/d
+V - IoTivityProtocol : Resource Discovered
+V - IoTivityProtocol : Device with ID coap://[2001:db8::5859:1c2a:64c7:c48a]:56789 is already known
+V - IoTivityProtocol : New resource discovered coap://[2001:db8::5859:1c2a:64c7:c48a]:56789/light/1
+...
+```
+
+Response on Signals Window:
+```
+signal sender=org.freedesktop.DBus -> dest=:1.42 serial=2 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameAcquired
+   string ":1.42"
+signal sender=:1.49 -> dest=(null destination) serial=5 path=/iot/agail/protocol/iotivity; interface=iot.agail.Protocol; member=FoundNewDeviceSignal
+   string "IoTivity Node"
+   string "IoTivity"
+   string "coap://[2001:db8::5859:1c2a:64c7:c48a]:56789"
+   string "AVAILABLE"
+   double 1.48612e+09
+```
