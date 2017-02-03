@@ -390,11 +390,20 @@ dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))],
 
 RET: 
 
-TODO
+dbus.Struct((dbus.String(u'coap://[2001:db8::5859:1c2a:64c7:c48a]:56789'), dbus.Array([dbus.Struct((dbus.String(u'URI'), dbus.String(u'/light/1', variant_level=1)), signature=None)], signature=dbus.Signature('(sv)')), dbus.String(u'timeout', variant_level=1), dbus.Double(1486117652.0)), signature=None)
 ```
 Response on Protocol-BR window on request timeout:
 ```
-TODO
+V - IoTivityProtocol : Read invoked
+V - IoTivityProtocol : DeviceID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : Key URI is present
+V - IoTivityProtocol : URI: /light/1
+D - IoTivityProtocol : onReadMutex LOCKED
+D - IoTivityProtocol : Resource found in cache
+W - IoTivityProtocol : Read Timeout
+W - IoTivityProtocol : deviceId: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+W - IoTivityProtocol : URI: /light/1
+D - IoTivityProtocol : onReadMutex UNLOCKED
 ```
 
 ###Write
@@ -430,11 +439,29 @@ D - IoTivityProtocol : onWriteMutex UNLOCKED
 ```
 Response on test window on request timeout:
 ```
-TODO
+PARAM: 
+
+dbus.Array([dbus.Struct(('URI', '/light/1'), signature=dbus.Signature('(sv)'))], signature=dbus.Signature('a(sv)'), variant_level=1)
+{"state":false}
+
+RET: 
+
+None
 ```
 Response on Protocol-BR window on request timeout:
 ```
-TODO
+V - IoTivityProtocol : Write invoked
+V - IoTivityProtocol : DeviceID: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+D - IoTivityProtocol : Key URI is present
+V - IoTivityProtocol : URI: /light/1
+V - IoTivityProtocol : Payload: {"state":false}
+D - IoTivityProtocol : Resource found in cache
+D - IoTivityProtocol : (Boolean) state: false
+D - IoTivityProtocol : onWriteMutex LOCKED
+W - IoTivityProtocol : Write Timeout
+W - IoTivityProtocol : deviceId: coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
+W - IoTivityProtocol : URI: /light/1
+W - IoTivityProtocol : Payload: {"state":false}
 ```
 
 ###Subscribe
@@ -487,14 +514,6 @@ signal sender=:1.49 -> dest=(null destination) serial=18 path=/iot/agail/protoco
    }
 ```
 When we receive a notification the terminal window is similar to the above prompt.
-Response on test window on request timeout:
-```
-TODO
-```
-Response on Protocol-BR window on request timeout:
-```
-TODO
-```
 
 ###Unsubscribe
 Command:
@@ -544,12 +563,4 @@ signal sender=:1.49 -> dest=(null destination) serial=21 path=/iot/agail/protoco
       variant          string "{"state": true}"
       double 1.48612e+09
    }
-```
-Response on test window on request timeout:
-```
-TODO
-```
-Response on Protocol-BR window on request timeout:
-```
-TODO
 ```
