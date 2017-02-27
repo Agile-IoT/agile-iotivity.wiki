@@ -413,7 +413,7 @@ D - IoTivityProtocol : onReadMutex UNLOCKED
 ###Write
 Command:
 ```
- # BUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python write.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789 <true/false>
+ # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python write.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789 <true/false>
 ```
 
 Response on test window:
