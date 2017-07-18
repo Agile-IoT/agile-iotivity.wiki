@@ -1,6 +1,6 @@
 This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Everything is tested using a Raspberry PI 3 with Docker.
 
-#Index
+# Index
  * [Scenario](#scenario)
  * [Step 1) Prepare the RaspberryPi](#prep_rpi)
   * [1.1) Install Raspian](#install_raspian)
@@ -26,7 +26,7 @@ This tutorial shows how to deploy and test the IoTivity protocol for AGAIL. Ever
   * [7.5) Setup a Signal Receiver](#signal_recv)
   * [7.6) Test protocol](#run_test)
 
-#<a name="scenario"></a>Scenario
+# <a name="scenario"></a>Scenario
 The scenario we are considering is the following:
 ![Scenario](https://cloud.githubusercontent.com/assets/20279163/22554083/36339b38-e95f-11e6-89fe-23a8a5a2aa35.png)
 
@@ -34,29 +34,29 @@ The AGAIL-IoTivity protocol is running on a RaspberryPi3 (RPi) inside a Docker c
 
 In order to deploy an IEEE802.15.4 constrained network, a Border Router(BR) is necessary. It is able to forward unicast packets between the RPi and constrained nodes. Our scenario requires an enhanced version of it that forwards also multicast packets with destination IPv6 address ff03::158 and port 5683 (OCF multicast packets).
 
-#<a name="prep_rpi"></a>Step 1) Prepare the RaspberryPi
+# <a name="prep_rpi"></a>Step 1) Prepare the RaspberryPi
 Now, we download, install and configure the operating system for the Raspberry Pi. If you have already downloaded and configured your RPi, you can skip this part and go to the [Docker Setup](#docker_setup) step.
 
-##<a name="install_raspian"></a>1.1) Install Raspian
+## <a name="install_raspian"></a>1.1) Install Raspian
 First of all, we have to install Raspian on a Raspberry Pi. You can find SD images and tools on the [official wiki here](https://www.raspberrypi.org/documentation/installation/installing-images/).
 
-##<a name="first_boot"></a>1.2) First boot
+## <a name="first_boot"></a>1.2) First boot
 Remove the SD from your computer and insert it in the RPi. Connect the power adapter, a keyboard and the HDMI cable to the board. After some seconds, the desktop will be ready. 
 
 For this tutorial, we assume we are using the board connected to a monitor. Everything can also be done through SSH connections.
 
 
-##<a name="internet_connection"></a>1.3) Setup an Internet Connection
+## <a name="internet_connection"></a>1.3) Setup an Internet Connection
 If you have a Wi-Fi enabled RPi, you can connect it to a Wi-Fi network. You can find [here](https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md) an exhaustive tutorial for the  board configuration. Otherwise, you can connect it to an Ethernet cable.
 
-##<a name="updates"></a>1.4) Updates
+## <a name="updates"></a>1.4) Updates
 Open a new terminal window by pressing **CTRL+ALT+T** and type
 ```
  $ sudo apt-get update && sudo apt-get dist-upgrade
 ```
 and accept any request. Now, you are ready to go to the next step.
 
-#<a name="docker_setup"></a>Step 2) Docker Setup
+# <a name="docker_setup"></a>Step 2) Docker Setup
 This step installs Docker on a Raspberry PI 3 from [Hypriot](http://blog.hypriot.com/post/your-number-one-source-for-docker-on-arm/):
 ```
 curl -s https://packagecloud.io/install/repositories/Hypriot/Schatzkiste/script.deb.sh | sudo bash
@@ -66,14 +66,14 @@ sudo usermod -a -G docker pi
 sudo su - $USER
 ```
 
-#<a name="dbus_setup"></a>Step 3) DBus Setup
+# <a name="dbus_setup"></a>Step 3) DBus Setup
 With this step we install DBus and some libraries. 
 ```
  $ sudo apt-get update
  $ sudo apt-get install -y dbus libdbus-glib-1-dev python-dbus
 ```
 
-#<a name="deploy_dbus_cont"></a>Step 4) Deploy a DBus Launcher container
+# <a name="deploy_dbus_cont"></a>Step 4) Deploy a DBus Launcher container
 With this step we deploy a Docker Container that runs a DBus daemon for AGAIL. Open a new terminal window by pressing **CTRL+ALT+T** and type
 ```
  $ docker pull agileiot/agile-dbus-armv7l
@@ -81,15 +81,15 @@ With this step we deploy a Docker Container that runs a DBus daemon for AGAIL. O
 ```
 After the bootstrap phase, the daemon is running and the bus is ready. This terminal window must stay open.
 
-#<a name="deploy_iotivity_container"></a>Step 5) Prepare the AGAIL-IoTivity container
+# <a name="deploy_iotivity_container"></a>Step 5) Prepare the AGAIL-IoTivity container
 This step setups the Docker container for IoTivity. It takes a long time to be done due to the IoTivity compilation.
-##<a name="download_agail_iotivity"></a>5.1) Download the AGAIL-IoTivity code
+## <a name="download_agail_iotivity"></a>5.1) Download the AGAIL-IoTivity code
 Open a terminal window and type
 ```
  $ git clone https://github.com/Agile-IoT/agile-iotivity
  $ cd agile-iotivity
 ```
-##<a name="build_container"></a>5.2) Build container
+## <a name="build_container"></a>5.2) Build container
 This step requires a long time (3-4 hours on a RPi3). In a terminal type:
 ```
  $ docker build .
@@ -100,10 +100,10 @@ Successfully built 86bac2dbb7b0
 ```
 The hex string (86bac2dbb7b0) is the IMAGEID of our container. We will refer to our container with IMAGEID.
 
-#<a name="prep_riot_nodes"></a>Step 6) Prepare RIOT nodes
+# <a name="prep_riot_nodes"></a>Step 6) Prepare RIOT nodes
 During this step, we will flash the IoTivity server and the Border Router  code on nodes.
 
-##<a name="download_riot"></a>6.1) Download the RIOT code
+## <a name="download_riot"></a>6.1) Download the RIOT code
 Open a terminal window and type
 ```
  $ git clone https://github.com/RIOT-OS/RIOT
@@ -114,7 +114,7 @@ The RIOT Release 2016.10 is compatible with the IoTivity pkg. Now, copy the `RIO
 
 Examples are now available.
 
-##<a name="nodes_det"></a>6.2) Nodes detection
+## <a name="nodes_det"></a>6.2) Nodes detection
 Now, connect your nodes to the USB ports, go to `/examples/iotivity_examples/server/` and type
 ```
  $ make list-ttys
@@ -126,7 +126,7 @@ This command shows the list of USB-Connected nodes. The output will be similar t
 ```
 We will use Serial Numbers in order to identify the designed node during the compilation phase.
 
-##<a name="deploy_server"></a>6.3) Deploy the Server
+## <a name="deploy_server"></a>6.3) Deploy the Server
 We are in `/examples/iotivity_examples/server/`. Now, we compile compile and flash the server on the node, so type
 ```
  $ make all BOARD=samr21-xpro
@@ -163,7 +163,7 @@ Type '/exit' to exit.
 2016-11-25 12:52:48,876 - INFO #            
 ```
 
-##<a name="deploy_br"></a>6.4) Deploy the Border Router
+## <a name="deploy_br"></a>6.4) Deploy the Border Router
 Now, we flash the Border Router code on a node. Move to `/example/iotivity_examples/br_fw` and type
 ```
  $ make all BOARD=samr21-xpro
@@ -171,10 +171,10 @@ Now, we flash the Border Router code on a node. Move to `/example/iotivity_examp
 ```
 When the flashing finishes, the BR is ready. You can go to the next step.
 
-#<a name="scenario_run"></a>Step 7) Run Scenario
+# <a name="scenario_run"></a>Step 7) Run Scenario
 Our scenario is ready to be used. We will assume the serial port of the BR is `/dev/ttyACM0`
 
-##<a name="boot_container"></a>7.1) Boot the container
+## <a name="boot_container"></a>7.1) Boot the container
 Open a new terminal window by pressing **CTRL+ALT+T** and type
 ```
  $ docker run -it --privileged -v /lib/modules:/lib/modules \
@@ -186,7 +186,7 @@ This command starts the container in privileged mode and it maps the DBus socket
 ```
 root@9e10a393b22e:/usr/src/app# 
 ```
-##<a name="start_protocol"></a>7.2) Start the Protocol
+## <a name="start_protocol"></a>7.2) Start the Protocol
 In the container terminal type
 ```
  D# /usr/src/app/agile-iotivity/scripts/start.sh &
@@ -212,12 +212,12 @@ D - IoTivityProtocol : Bus Acquired!
 D - IoTivityProtocol : Name iot.agail.protocol.iotivity acquired!
 I - IoTivityProtocol : DBus initialized!
 ```
-###Protocol logs colors
+### Protocol logs colors
 Verbosity of logs is encoded with colors. The legend is the following
 
 ![Legend](https://cloud.githubusercontent.com/assets/20279163/22588750/76ae85e4-ea07-11e6-9017-00a38e1c9320.png)
 
-##<a name="start_br"></a>7.3) Start the Border Router
+## <a name="start_br"></a>7.3) Start the Border Router
 Firstly, we have to clone the RIOT code. Type
 ```
  D# git clone https://github.com/RIOT-OS/RIOT
@@ -258,7 +258,7 @@ Now, the network is ready and configured as follow:
  - Address Prefix: 2001:db8::\64
  - Routing on tap0 of multicast packet with destination ff03::158
 
-##<a name="get_server"></a>7.4) Get the Server address
+## <a name="get_server"></a>7.4) Get the Server address
 If you have followed this tutorial step by step, the server should be ready. In the router shell type
 ```
  > routers
@@ -271,14 +271,14 @@ if  Router                          state      type
 ```
 The IPv6 address should be the server address.
 
-##<a name="signal_recv"></a>7.5) Setup a Signal Receiver
+## <a name="signal_recv"></a>7.5) Setup a Signal Receiver
 Signals are one of the most used feature of DBus. It allows to fire events and send payloads. We can receive signals by hearing on the DBus socket. Open a terminal window and type
 ```
  $ sudo su
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket dbus-monitor "type='signal',sender='iot.agail.protocol.iotivity',interface='iot.agail.Protocol',path='/iot/agail/protocol/iotivity'"
 ``` 
 
-##<a name="run_test"></a>7.6) Test protocol
+## <a name="run_test"></a>7.6) Test protocol
 Open a new terminal window and type
 ```
  $ sudo su
@@ -289,7 +289,7 @@ In the test window we can run our python scripts by typing
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python <script name>.py <args>
 ```
-###Start Discovery
+### Start Discovery
 Command:
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python startdiscovery.py 5
@@ -336,7 +336,7 @@ signal sender=:1.49 -> dest=(null destination) serial=5 path=/iot/agail/protocol
    double 1.48612e+09
 ```
 
-###Stop Discovery
+### Stop Discovery
 Command:
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python stopdiscovery.py
@@ -359,7 +359,7 @@ V - IoTivityProtocol : StopDiscovery invoked
 D - IoTivityProtocol : DiscoveryPeriodicCallback removed
 ```
 
-###Read
+### Read
 Command:
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python read.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
@@ -410,7 +410,7 @@ W - IoTivityProtocol : URI: /light/1
 D - IoTivityProtocol : onReadMutex UNLOCKED
 ```
 
-###Write
+### Write
 Command:
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python write.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789 <true/false>
@@ -468,7 +468,7 @@ W - IoTivityProtocol : URI: /light/1
 W - IoTivityProtocol : Payload: {"state":false}
 ```
 
-###Subscribe
+### Subscribe
 Command:
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python subscribe.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
@@ -519,7 +519,7 @@ signal sender=:1.49 -> dest=(null destination) serial=18 path=/iot/agail/protoco
 ```
 When we receive a notification the terminal window is similar to the above prompt.
 
-###Unsubscribe
+### Unsubscribe
 Command:
 ```
  # DBUS_SESSION_BUS_ADDRESS=unix:path=/home/pi/.agile_bus/agile_bus_socket python unsubscribe.py coap://[2001:db8::5859:1c2a:64c7:c48a]:56789
